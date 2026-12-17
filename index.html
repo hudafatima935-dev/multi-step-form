@@ -4,51 +4,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drag & Drop File Uploader</title>
+    <title>Multi-Step Form</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="container">
+    <main class="form-container">
 
-        <header>
-            <h1>Image Uploader</h1>
-            <p>Upload and manage your images easily.</p>
+        <!-- Heading -->
+        <header class="form-header">
+            <p class="form-label">REGISTRATION</p>
+            <h1>Create Your Account</h1>
+            <p class="subtitle">Please complete the following steps.</p>
         </header>
 
-        <main>
-            <div class="upload-area" id="drop-area">
+        <!-- Progress Bar -->
+        <div class="progress-section">
+            <div class="progress-info">
+                <span id="step-text">Step 1 of 4</span>
+                <span id="progress-percent">25%</span>
+            </div>
 
-                <div class="upload-icon">↑</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
 
-                <h2>Drag & Drop your images here</h2>
-                <p>or</p>
+        <!-- Form -->
+        <form id="multi-step-form">
 
-                <button id="browse-btn">Browse Files</button>
+            <!-- STEP 1 -->
+            <section class="form-step active">
+                <h2>Personal Information</h2>
+                <p class="step-description">Let's start with some basic information.</p>
 
-                <input
-                    type="file"
-                    id="file-input"
-                    accept="image/jpeg,image/png,image/gif"
-                    hidden
-                    multiple
-                >
+                <label for="full-name">Full Name</label>
+                <input type="text" id="full-name" name="fullName"
+                    placeholder="Enter your full name" required>
 
-                <small>Supported formats: JPG, PNG, GIF</small>
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                    placeholder="Enter your email" required>
+            </section>
+
+            <!-- STEP 2 -->
+            <section class="form-step">
+                <h2>Account Details</h2>
+                <p class="step-description">Create your login information.</p>
+
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                    placeholder="Choose a username" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                    placeholder="Create a password" required>
+            </section>
+
+            <!-- STEP 3 -->
+            <section class="form-step">
+                <h2>Additional Information</h2>
+                <p class="step-description">Tell us a little more about yourself.</p>
+
+                <label for="country">Country</label>
+                <select id="country" name="country" required>
+                    <option value="">Select your country</option>
+                    <option value="Pakistan">Pakistan</option>
+                    <option value="India">India</option>
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone"
+                    placeholder="Enter your phone number" required>
+            </section>
+
+            <!-- STEP 4 -->
+            <section class="form-step">
+                <h2>Review Your Information</h2>
+                <p class="step-description">
+                    Please check your details before submitting.
+                </p>
+
+                <div id="summary" class="summary">
+                    Your information will appear here.
+                </div>
+            </section>
+
+            <!-- Buttons -->
+            <div class="form-navigation">
+
+                <button type="button" id="prev-btn" disabled>
+                    Previous
+                </button>
+
+                <button type="button" id="next-btn">
+                    Next Step
+                </button>
+
+                <button type="submit" id="submit-btn" hidden>
+                    Submit Form
+                </button>
 
             </div>
 
-            <div id="error-message"></div>
+        </form>
 
-            <section id="preview-container">
-                <h3>Uploaded Images</h3>
-                <div id="image-list"></div>
-            </section>
-
-        </main>
-
-    </div>
+    </main>
 
     <script src="script.js"></script>
+
 </body>
 </html>

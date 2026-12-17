@@ -1,244 +1,179 @@
 
-// Get HTML Elements
-const dropArea = document.getElementById("drop-area");
-const fileInput = document.getElementById("file-input");
-const browseBtn = document.getElementById("browse-btn");
-const imageList = document.getElementById("image-list");
-const errorMessage = document.getElementById("error-message");
+const steps = document.querySelectorAll(".form-step");
 
+const nextBtn = document.getElementById("next-btn");
+const prevBtn = document.getElementById("prev-btn");
+const submitBtn = document.getElementById("submit-btn");
 
-// Browse Files Button
-browseBtn.addEventListener("click", () => {
-    fileInput.click();
-});
+const progressFill = document.getElementById("progress-fill");
+const stepText = document.getElementById("step-text");
+const progressPercent = document.getElementById("progress-percent");
 
+const form = document.getElementById("multi-step-form");
+const summary = document.getElementById("summary");
 
-// Select Files
-fileInput.addEventListener("change", (event) => {
-    handleFiles(event.target.files);
-});
+const STORAGE_KEY = "multiStepFormData";
 
+let currentStep = 0;
 
-// Handle Selected Files
-function handleFiles(files) {
+// Save form data automatically
+function saveProgress() {
 
-    errorMessage.textContent = "";
+    const data = {
+        fullName: document.getElementById("full-name").value,
+        email: document.getElementById("email").value,
+        username: document.getElementById("username").value,
+        country: document.getElementById("country").value,
+        phone: document.getElementById("phone").value,
+        currentStep: currentStep
+    };
 
-    Array.from(files).forEach(file => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
 
-        // Check File Type
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/gif"
-        ];
+// Restore saved information
+function restoreProgress() {
 
-        if (!allowedTypes.includes(file.type)) {
-            errorMessage.textContent =
-                "Invalid file! Please select JPG, PNG or GIF images.";
-            return;
+    const savedData = localStorage.getItem(STORAGE_KEY);
+
+    if (!savedData) return;
+
+    const data = JSON.parse(savedData);
+
+    document.getElementById("full-name").value = data.fullName || "";
+    document.getElementById("email").value = data.email || "";
+    document.getElementById("username").value = data.username || "";
+    document.getElementById("country").value = data.country || "";
+    document.getElementById("phone").value = data.phone || "";
+
+    currentStep = Math.min(
+        Math.max(Number(data.currentStep) || 0, 0),
+        steps.length - 1
+    );
+}
+
+// Display current step
+function showStep() {
+
+    steps.forEach((step, index) => {
+        step.classList.toggle("active", index === currentStep);
+    });
+
+    const progress = ((currentStep + 1) / steps.length) * 100;
+
+    progressFill.style.width = progress + "%";
+    stepText.textContent = `Step ${currentStep + 1} of ${steps.length}`;
+    progressPercent.textContent = progress + "%";
+
+    prevBtn.disabled = currentStep === 0;
+
+    nextBtn.hidden = currentStep === steps.length - 1;
+    submitBtn.hidden = currentStep !== steps.length - 1;
+
+    if (currentStep === 3) {
+        showSummary();
+    }
+}
+
+// Validate current step
+function validateStep() {
+
+    const fields = steps[currentStep].querySelectorAll("input, select");
+
+    for (const field of fields) {
+
+        if (!field.checkValidity()) {
+            field.reportValidity();
+            return false;
         }
 
-        // Read Image File
-        const reader = new FileReader();
+        if (field.id === "password" && field.value.length < 8) {
+            alert("Password must contain at least 8 characters.");
+            field.focus();
+            return false;
+        }
+    }
 
-        reader.onload = function (event) {
-
-            // Create Image Preview
-            const image = document.createElement("img");
-
-            image.src = event.target.result;
-
-
-            // Save image in localStorage
-            const savedImages = JSON.parse(
-                localStorage.getItem("uploadedImages")
-            ) || [];
-
-            savedImages.push({
-                name: file.name,
-                image: event.target.result
-            });
-
-            try {
-                localStorage.setItem(
-                    "uploadedImages",
-                    JSON.stringify(savedImages)
-                );
-            } catch (error) {
-                errorMessage.textContent =
-                    "Storage is full. Please use a smaller image.";
-            }
-
-            image.alt = file.name;
-
-
-            // Create Image Card
-            const imageCard = document.createElement("div");
-
-            imageCard.classList.add("image-card");
-
-            // Add Image
-            imageCard.appendChild(image);
-
-            // Create Progress Container
-            const progressContainer = document.createElement("div");
-
-            progressContainer.classList.add("progress-container");
-
-            // Create Progress Bar
-            const progressBar = document.createElement("div");
-
-            progressBar.classList.add("progress-bar");
-
-            // Create Progress Text
-            const progressText = document.createElement("p");
-
-            progressText.classList.add("progress-text");
-
-            progressText.textContent = "Uploading... 0%";
-
-            // Add Progress Elements
-            progressContainer.appendChild(progressBar);
-
-            imageCard.appendChild(progressContainer);
-
-            imageCard.appendChild(progressText);
-
-
-            // Add Image Name
-            const imageName = document.createElement("p");
-
-            imageName.textContent = file.name;
-
-            imageCard.appendChild(imageName);
-
-            // Display Image
-            imageList.appendChild(imageCard);
-
-
-            // Simulate Upload Progress
-            let progress = 0;
-
-            const uploadInterval = setInterval(() => {
-
-                progress += 10;
-
-                progressBar.style.width = progress + "%";
-
-                progressText.textContent = "Uploading... " + progress + "%";
-
-                if (progress >= 100) {
-
-                    clearInterval(uploadInterval);
-
-                    progressText.textContent = "Upload Complete ✓";
-
-                    progressText.classList.add("completed");
-
-                }
-
-            }, 200);
-
-        };
-
-        reader.readAsDataURL(file);
-
-    });
-
-    // Reset input so the same file can be selected again
-    fileInput.value = "";
+    return true;
 }
 
+// Display final summary
+function showSummary() {
 
-// Drag Over Event
-dropArea.addEventListener("dragover", (event) => {
+    const fullName = document.getElementById("full-name").value;
+    const email = document.getElementById("email").value;
+    const username = document.getElementById("username").value;
+    const country = document.getElementById("country").value;
+    const phone = document.getElementById("phone").value;
+
+    summary.innerHTML = `
+        <p><strong>Full Name:</strong> ${escapeHTML(fullName)}</p>
+        <p><strong>Email:</strong> ${escapeHTML(email)}</p>
+        <p><strong>Username:</strong> ${escapeHTML(username)}</p>
+        <p><strong>Country:</strong> ${escapeHTML(country)}</p>
+        <p><strong>Phone:</strong> ${escapeHTML(phone)}</p>
+    `;
+}
+
+// Safely display user-entered text
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+// Automatically save when users type or select
+form.addEventListener("input", saveProgress);
+form.addEventListener("change", saveProgress);
+
+// Next button
+nextBtn.addEventListener("click", () => {
+
+    if (!validateStep()) return;
+
+    if (currentStep < steps.length - 1) {
+        currentStep++;
+        showStep();
+        saveProgress();
+    }
+
+});
+
+// Previous button
+prevBtn.addEventListener("click", () => {
+
+    if (currentStep > 0) {
+        currentStep--;
+        showStep();
+        saveProgress();
+    }
+
+});
+
+// Submit form
+submitBtn.addEventListener("click", (event) => {
 
     event.preventDefault();
 
-    dropArea.classList.add("drag-over");
+    if (!validateStep()) {
+        return;
+    }
+
+    alert("Your form has been submitted successfully! 🎉");
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    form.reset();
+    currentStep = 0;
+
+    showStep();
 
 });
 
-
-// Drag Leave Event
-dropArea.addEventListener("dragleave", () => {
-
-    dropArea.classList.remove("drag-over");
-
-});
-
-
-// Drop Event
-dropArea.addEventListener("drop", (event) => {
-
-    event.preventDefault();
-
-    dropArea.classList.remove("drag-over");
-
-    const files = event.dataTransfer.files;
-
-    handleFiles(files);
-
-});
-
-// Restore Previously Uploaded Images
-function restoreImages() {
-
-    const savedImages = JSON.parse(
-        localStorage.getItem("uploadedImages")
-    ) || [];
-
-    savedImages.forEach(savedImage => {
-
-        // Create Image
-        const image = document.createElement("img");
-
-        image.src = savedImage.image;
-        image.alt = savedImage.name;
-
-        // Create Image Card
-        const imageCard = document.createElement("div");
-
-        imageCard.classList.add("image-card");
-
-        imageCard.appendChild(image);
-
-        // Create Completed Progress Bar
-        const progressContainer = document.createElement("div");
-
-        progressContainer.classList.add("progress-container");
-
-        const progressBar = document.createElement("div");
-
-        progressBar.classList.add("progress-bar");
-
-        progressBar.style.width = "100%";
-
-        progressContainer.appendChild(progressBar);
-
-        imageCard.appendChild(progressContainer);
-
-        // Show Completed Status
-        const progressText = document.createElement("p");
-
-        progressText.classList.add("progress-text", "completed");
-
-        progressText.textContent = "Upload Complete ✓";
-
-        imageCard.appendChild(progressText);
-
-        // Show Image Name
-        const imageName = document.createElement("p");
-
-        imageName.textContent = savedImage.name;
-
-        imageCard.appendChild(imageName);
-
-        imageList.appendChild(imageCard);
-
-    });
-}
-
-// Load Images When Website Opens
-restoreImages();
+// Restore saved data when website opens
+restoreProgress();
+showStep();
